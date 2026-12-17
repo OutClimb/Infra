@@ -51,4 +51,4 @@ Avoid applying locally; let the workflow apply so there is a single writer to st
 3. Open a pull request and review the plan in the workflow's job summary.
 4. Merge to apply.
 
-The database and Spaces buckets have `prevent_destroy` set. Removing them requires deliberately removing that guard first.
+The database, Spaces buckets and reserved IPs have `prevent_destroy` set. Removing them requires deliberately removing that guard first.
