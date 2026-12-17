@@ -1,1 +1,52 @@
 # OutClimb Infrastructure
+
+OpenTofu configuration for OutClimb's infrastructure on DigitalOcean (Toronto, `tor1`):
+
+- One Ubuntu LTS Droplet with weekly backups
+- Reserved IPv4 and IPv6 addresses that survive Droplet rebuilds
+- Managed PostgreSQL cluster
+- Two Spaces buckets: assets, and Cold Storage for database backups
+- Cloud firewall: SSH from anywhere, HTTPS from Cloudflare only
+
+Changes are applied by GitHub Actions. Pull requests run a plan; merges to `main` apply.
+
+## One-time setup
+
+These must exist before the first run, because OpenTofu cannot create them:
+
+1. **State bucket** — a standard Spaces bucket named `outclimb-tofu-state` in `tor1`.
+2. **Database backups bucket** — a *Cold Storage* Spaces bucket named `outclimb-db-backup` in `tor1`, created in the Control Panel (the API cannot create Cold Storage buckets). OpenTofu imports it on the first apply.
+3. **SSH key(s)** uploaded to the DigitalOcean account.
+4. **GitHub repository settings:**
+
+   | Kind     | Name                       | Value                                                    |
+   | -------- | -------------------------- | -------------------------------------------------------- |
+   | Secret   | `DIGITALOCEAN_TOKEN`       | DigitalOcean API token                                   |
+   | Secret   | `SPACES_ACCESS_KEY_ID`     | Spaces access key                                        |
+   | Secret   | `SPACES_SECRET_ACCESS_KEY` | Spaces secret key                                        |
+   | Variable | `SSH_KEY_FINGERPRINTS`     | JSON list of SSH key fingerprints, e.g. `["aa:bb:..."]` |
+
+5. A GitHub **environment** named `production` (add required reviewers to gate applies).
+
+## Working locally
+
+```sh
+export DIGITALOCEAN_TOKEN=...
+export SPACES_ACCESS_KEY_ID=... SPACES_SECRET_ACCESS_KEY=...
+export AWS_ACCESS_KEY_ID=$SPACES_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$SPACES_SECRET_ACCESS_KEY
+export TF_VAR_ssh_key_fingerprints='["aa:bb:..."]'
+
+tofu init
+tofu plan
+```
+
+Avoid applying locally; let the workflow apply so there is a single writer to state.
+
+## Contributing
+
+1. Branch from `main` and make changes.
+2. Run `tofu fmt -recursive` and `tofu validate`.
+3. Open a pull request and review the plan in the workflow's job summary.
+4. Merge to apply.
+
+The database and Spaces buckets have `prevent_destroy` set. Removing them requires deliberately removing that guard first.
