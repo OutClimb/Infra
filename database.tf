@@ -11,3 +11,12 @@ resource "digitalocean_database_cluster" "postgres" {
     prevent_destroy = true
   }
 }
+
+resource "digitalocean_database_firewall" "postgres" {
+  cluster_id = digitalocean_database_cluster.postgres.id
+
+  rule {
+    type  = "droplet"
+    value = digitalocean_droplet.web.id
+  }
+}
