@@ -25,5 +25,7 @@ resource "digitalocean_spaces_bucket" "db_backup" {
 
   lifecycle {
     prevent_destroy = true
+    # Cold Storage buckets reject PutBucketAcl with 501 NotImplemented.
+    ignore_changes = [acl]
   }
 }
