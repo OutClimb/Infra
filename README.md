@@ -46,8 +46,8 @@ Avoid applying locally; let the workflow apply so there is a single writer to st
 
 ## Contributing
 
-1. Branch from `main` and make changes.
-2. Run `tofu fmt -recursive` and `tofu validate`.
+1. Install git hooks once: `brew install lefthook && lefthook install`. They check formatting and validate on each commit.
+2. Branch from `main` and make changes. Run `tofu fmt -recursive` to fix formatting.
 3. Open a pull request and review the plan in the workflow's job summary.
 4. Merge to apply.
 
