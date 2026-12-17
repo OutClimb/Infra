@@ -1,3 +1,8 @@
+import {
+  to = digitalocean_spaces_bucket.assets
+  id = "${var.region},${local.assets_bucket_name}"
+}
+
 resource "digitalocean_spaces_bucket" "assets" {
   name   = local.assets_bucket_name
   region = var.region
@@ -8,15 +13,13 @@ resource "digitalocean_spaces_bucket" "assets" {
   }
 }
 
-# Cold Storage buckets can only be created in the DigitalOcean Control Panel,
-# so this bucket is created by hand and adopted into state.
 import {
-  to = digitalocean_spaces_bucket.database_backups
-  id = "${var.region},${local.database_backups_bucket_name}"
+  to = digitalocean_spaces_bucket.db_backup
+  id = "${var.region},${local.db_backup_bucket_name}"
 }
 
-resource "digitalocean_spaces_bucket" "database_backups" {
-  name   = local.database_backups_bucket_name
+resource "digitalocean_spaces_bucket" "db_backup" {
+  name   = local.db_backup_bucket_name
   region = var.region
   acl    = "private"
 

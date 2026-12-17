@@ -15,18 +15,20 @@ Changes are applied by GitHub Actions. Pull requests run a plan; merges to `main
 These must exist before the first run, because OpenTofu cannot create them:
 
 1. **State bucket** — a standard Spaces bucket named `outclimb-tofu-state` in `tor1`.
-2. **Database backups bucket** — a *Cold Storage* Spaces bucket named `outclimb-db-backup` in `tor1`, created in the Control Panel (the API cannot create Cold Storage buckets). OpenTofu imports it on the first apply.
-3. **SSH key(s)** uploaded to the DigitalOcean account.
-4. **GitHub repository settings:**
+2. **Assets bucket** — a standard Spaces bucket named `outclimb-assets` in `tor1`. OpenTofu imports it on the first apply.
+3. **Database backups bucket** — a *Cold Storage* Spaces bucket named `outclimb-db-backup` in `tor1`, created in the Control Panel (the API cannot create Cold Storage buckets). OpenTofu imports it on the first apply.
+4. **Spaces access key**, with *Limited* access and Read/Write/Delete for `outclimb-tofu-state`, `outclimb-assets`, and `outclimb-db-backup`.
+5. **SSH key(s)** uploaded to the DigitalOcean account.
+6. **GitHub repository settings:**
 
-   | Kind     | Name                       | Value                                                    |
-   | -------- | -------------------------- | -------------------------------------------------------- |
-   | Secret   | `DIGITALOCEAN_TOKEN`       | DigitalOcean API token                                   |
-   | Secret   | `SPACES_ACCESS_KEY_ID`     | Spaces access key                                        |
-   | Secret   | `SPACES_SECRET_ACCESS_KEY` | Spaces secret key                                        |
-   | Variable | `SSH_KEY_FINGERPRINTS`     | JSON list of SSH key fingerprints, e.g. `["aa:bb:..."]` |
+   | Kind     | Name                           | Value                                                    |
+   | -------- | ------------------------------ | -------------------------------------------------------- |
+   | Secret   | `DIGITALOCEAN_TOKEN`           | DigitalOcean API token                                   |
+   | Secret   | `SPACES_ACCESS_KEY_ID`         | Spaces access key                                        |
+   | Secret   | `SPACES_SECRET_ACCESS_KEY`     | Spaces secret key                                        |
+   | Variable | `SSH_KEY_FINGERPRINTS`         | JSON list of SSH key fingerprints, e.g. `["aa:bb:..."]`  |
 
-5. A GitHub **environment** named `production` (add required reviewers to gate applies).
+7. A GitHub **environment** named `production` (add required reviewers to gate applies).
 
 ## Working locally
 
