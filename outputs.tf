@@ -23,7 +23,7 @@ output "assets_bucket_endpoint" {
   value       = digitalocean_spaces_bucket.assets.bucket_domain_name
 }
 
-output "database_backups_bucket_endpoint" {
+output "db_backup_bucket_endpoint" {
   description = "Endpoint of the database backups Cold Storage Space."
-  value       = digitalocean_spaces_bucket.database_backups.bucket_domain_name
+  value       = digitalocean_spaces_bucket.db_backup.bucket_domain_name
 }
