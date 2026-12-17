@@ -38,8 +38,8 @@ export SPACES_ACCESS_KEY_ID=... SPACES_SECRET_ACCESS_KEY=...
 export AWS_ACCESS_KEY_ID=$SPACES_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$SPACES_SECRET_ACCESS_KEY
 export TF_VAR_ssh_key_fingerprints='["aa:bb:..."]'
 
-tofu init
-tofu plan
+tofu -chdir=tofu init
+tofu -chdir=tofu plan
 ```
 
 Avoid applying locally; let the workflow apply so there is a single writer to state.
