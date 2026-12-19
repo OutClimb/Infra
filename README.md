@@ -4,8 +4,9 @@ OpenTofu configuration for OutClimb's infrastructure on DigitalOcean (Toronto, `
 
 - One Ubuntu LTS Droplet with weekly backups
 - Reserved IPv4 and IPv6 addresses that survive Droplet rebuilds
-- Managed PostgreSQL cluster, reachable only from the Droplet
+- Managed PostgreSQL cluster, reachable only from the Droplet, with a dedicated database and user for the app
 - Two Spaces buckets: assets, and Cold Storage for database backups
+- A Spaces key for the app, scoped to the assets bucket
 - Cloud firewall: SSH from anywhere, HTTPS from Cloudflare only
 
 Changes are applied by GitHub Actions. Pull requests run a plan; merges to `main` apply.
