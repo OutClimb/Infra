@@ -4,8 +4,9 @@ OpenTofu configuration for OutClimb's infrastructure on DigitalOcean (Toronto, `
 
 - One Ubuntu LTS Droplet with weekly backups
 - Reserved IPv4 and IPv6 addresses that survive Droplet rebuilds
-- Managed PostgreSQL cluster, reachable only from the Droplet
+- Managed PostgreSQL cluster, reachable only from the Droplet, with a dedicated database and user for the app
 - Two Spaces buckets: assets, and Cold Storage for database backups
+- A Spaces key for the app, scoped to the assets bucket
 - Cloud firewall: SSH from anywhere, HTTPS from Cloudflare only
 
 Changes are applied by GitHub Actions. Pull requests run a plan; merges to `main` apply.
@@ -38,8 +39,8 @@ export SPACES_ACCESS_KEY_ID=... SPACES_SECRET_ACCESS_KEY=...
 export AWS_ACCESS_KEY_ID=$SPACES_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$SPACES_SECRET_ACCESS_KEY
 export TF_VAR_ssh_key_fingerprints='["aa:bb:..."]'
 
-tofu init
-tofu plan
+tofu -chdir=tofu init
+tofu -chdir=tofu plan
 ```
 
 Avoid applying locally; let the workflow apply so there is a single writer to state.
@@ -51,4 +52,4 @@ Avoid applying locally; let the workflow apply so there is a single writer to st
 3. Open a pull request and review the plan in the workflow's job summary.
 4. Merge to apply.
 
-The database and Spaces buckets have `prevent_destroy` set. Removing them requires deliberately removing that guard first.
+The database, Spaces buckets and reserved IPs have `prevent_destroy` set. Removing them requires deliberately removing that guard first.

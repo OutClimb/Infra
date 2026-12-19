@@ -20,3 +20,13 @@ resource "digitalocean_database_firewall" "postgres" {
     value = digitalocean_droplet.web.id
   }
 }
+
+resource "digitalocean_database_db" "app" {
+  cluster_id = digitalocean_database_cluster.postgres.id
+  name       = local.app_database_name
+}
+
+resource "digitalocean_database_user" "app" {
+  cluster_id = digitalocean_database_cluster.postgres.id
+  name       = local.app_database_username
+}

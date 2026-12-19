@@ -2,8 +2,10 @@ pre-commit:
   parallel: false
   commands:
     format:
-      glob: "*.{tf,tfvars}"
+      glob: "tofu/*.{tf,tfvars}"
+      root: "tofu/"
       run: tofu fmt -check -diff {staged_files}
     validate:
-      glob: "*.{tf,tfvars}"
+      glob: "tofu/*.{tf,tfvars}"
+      root: "tofu/"
       run: tofu init -backend=false -input=false > /dev/null && tofu validate

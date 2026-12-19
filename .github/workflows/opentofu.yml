@@ -26,6 +26,9 @@ jobs:
     name: Plan
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tofu
     steps:
       - uses: actions/checkout@v5
 
@@ -64,6 +67,9 @@ jobs:
     concurrency:
       group: opentofu-apply
       cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: tofu
     steps:
       - uses: actions/checkout@v5
 
