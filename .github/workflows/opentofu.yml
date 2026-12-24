@@ -47,6 +47,7 @@ jobs:
         run: tofu validate
 
       - name: Plan
+        shell: bash
         run: tofu plan -no-color | tee plan.txt
 
       - name: Publish plan to job summary
