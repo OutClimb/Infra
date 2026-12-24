@@ -24,6 +24,10 @@ resource "digitalocean_database_firewall" "postgres" {
 resource "digitalocean_database_db" "app" {
   cluster_id = digitalocean_database_cluster.postgres.id
   name       = local.app_database_name
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "digitalocean_database_user" "app" {
