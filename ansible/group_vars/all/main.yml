@@ -1,0 +1,11 @@
+app_image: ghcr.io/outclimb/outclimb:latest
+app_settings: "{{ vault_app_settings }}"
+app_secrets: "{{ vault_app_secrets }}"
+origin_certificate: "{{ vault_origin_certificate }}"
+origin_private_key: "{{ vault_origin_private_key }}"
+registry_username: "{{ vault_registry_username }}"
+registry_password: "{{ vault_registry_password }}"
+admin_user_name: outclimb
+admin_user_password: "{{ vault_admin_user_password }}"
+admin_user_password_salt: "{{ vault_admin_user_password_salt }}"
+ansible_become_password: "{{ admin_user_password }}"

@@ -9,3 +9,7 @@ pre-commit:
       glob: "tofu/*.{tf,tfvars}"
       root: "tofu/"
       run: tofu init -backend=false -input=false > /dev/null && tofu validate
+    ansible-lint:
+      glob: "ansible/**/*.{yml,yaml}"
+      root: "ansible/"
+      run: ansible-lint

@@ -1,0 +1,18 @@
+- name: Install PostgreSQL client library
+  ansible.builtin.apt:
+    name: python3-psycopg2
+    state: present
+
+- name: Allow app database user to create tables in public schema
+  community.postgresql.postgresql_privs:
+    login_host: "{{ infrastructure.database_private_host.value }}"
+    login_port: "{{ infrastructure.database_port.value }}"
+    login_user: "{{ infrastructure.database_admin_username.value }}"
+    login_password: "{{ infrastructure.database_admin_password.value }}"
+    ssl_mode: require
+    login_db: "{{ infrastructure.app_database_name.value }}"
+    type: schema
+    objs: public
+    privs: USAGE,CREATE
+    roles: "{{ infrastructure.app_database_username.value }}"
+  no_log: true

@@ -10,3 +10,23 @@ updates:
       - "terraform-dependencies"
     commit-message:
       prefix: "fix"
+
+  - package-ecosystem: "pip"
+    directory: "/ansible"
+    schedule:
+      interval: "weekly"
+    assignees:
+      - "nicholemattera"
+    commit-message:
+      prefix: "fix"
+
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/.github/actions/*"
+    schedule:
+      interval: "weekly"
+    assignees:
+      - "nicholemattera"
+    commit-message:
+      prefix: "ci"

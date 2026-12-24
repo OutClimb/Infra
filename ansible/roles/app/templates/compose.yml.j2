@@ -1,0 +1,20 @@
+name: {{ app_name }}
+
+services:
+  app:
+    image: {{ app_image }}
+    container_name: {{ app_name }}
+    restart: unless-stopped
+    ports:
+      - "{{ app_https_port }}:{{ app_https_port }}"
+    volumes:
+      - {{ app_config_dir }}:{{ app_container_config_dir }}:ro
+      - {{ app_secrets_dir }}:{{ app_container_secrets_dir }}:ro
+      - {{ app_tls_dir }}:{{ app_container_tls_dir }}:ro
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "{{ app_log_max_size }}"
+        max-file: "{{ app_log_max_files }}"

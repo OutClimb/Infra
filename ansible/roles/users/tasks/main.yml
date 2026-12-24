@@ -1,0 +1,28 @@
+- name: Create admin user with Docker and sudo access
+  ansible.builtin.user:
+    name: "{{ admin_user_name }}"
+    shell: "{{ users_admin_user_shell }}"
+    password: "{{ admin_user_password | password_hash('sha512', admin_user_password_salt) }}"
+    groups:
+      - docker
+      - sudo
+    append: true
+    create_home: true
+  no_log: true
+
+- name: Create admin user SSH directory
+  ansible.builtin.file:
+    path: /home/{{ admin_user_name }}/.ssh
+    state: directory
+    owner: "{{ admin_user_name }}"
+    group: "{{ admin_user_name }}"
+    mode: "0700"
+
+- name: Copy root's authorized SSH keys to admin user
+  ansible.builtin.copy:
+    src: /root/.ssh/authorized_keys
+    remote_src: true
+    dest: /home/{{ admin_user_name }}/.ssh/authorized_keys
+    owner: "{{ admin_user_name }}"
+    group: "{{ admin_user_name }}"
+    mode: "0600"

@@ -1,0 +1,11 @@
+- name: Prepare app database
+  ansible.builtin.import_tasks: database.yml
+
+- name: Write app files
+  ansible.builtin.import_tasks: files.yml
+
+- name: Run app container
+  ansible.builtin.import_tasks: container.yml
+
+- name: Schedule nightly app updates
+  ansible.builtin.import_tasks: updates.yml

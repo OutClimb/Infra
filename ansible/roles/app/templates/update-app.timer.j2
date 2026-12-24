@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly update of {{ app_name }} container
+
+[Timer]
+OnCalendar=*-*-* {{ app_update_time }}:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,26 @@
+- name: Install nightly app update script
+  ansible.builtin.template:
+    src: update-app.sh.j2
+    dest: "{{ app_update_script_path }}"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install nightly app update units
+  ansible.builtin.template:
+    src: update-app.{{ item }}.j2
+    dest: /etc/systemd/system/{{ app_update_unit_name }}.{{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - service
+    - timer
+  register: app_update_units
+
+- name: Enable nightly app update timer
+  ansible.builtin.systemd_service:
+    name: "{{ app_update_unit_name }}.timer"
+    state: started
+    enabled: true
+    daemon_reload: "{{ app_update_units.changed }}"

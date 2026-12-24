@@ -1,0 +1,59 @@
+- name: Create app directory
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create app config, secrets, and TLS directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: "{{ app_container_user_id }}"
+    mode: "0750"
+  loop:
+    - "{{ app_config_dir }}"
+    - "{{ app_secrets_dir }}"
+    - "{{ app_tls_dir }}"
+
+- name: Write app config file
+  ansible.builtin.template:
+    src: prod.env.j2
+    dest: "{{ app_config_dir }}/{{ app_config_file_name }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  register: app_config_file
+  no_log: true
+
+- name: Write app secret files
+  ansible.builtin.copy:
+    dest: "{{ app_secrets_dir }}/{{ item.key }}"
+    content: "{{ item.value }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  loop: "{{ app_secrets | combine(app_infrastructure_secrets) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: app_secret_files
+  no_log: true
+
+- name: Write Cloudflare origin certificate and key
+  ansible.builtin.copy:
+    dest: "{{ app_tls_dir }}/{{ item.name }}"
+    content: "{{ item.content }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  loop:
+    - name: origin.pem
+      content: "{{ origin_certificate }}"
+    - name: origin.key
+      content: "{{ origin_private_key }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: app_tls_files
+  no_log: true
