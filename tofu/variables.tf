@@ -22,18 +22,6 @@ variable "droplet_size" {
   default     = "s-1vcpu-512mb-10gb"
 }
 
-variable "droplet_backup_weekday" {
-  description = "Day of the week the weekly Droplet backup runs."
-  type        = string
-  default     = "SUN"
-}
-
-variable "droplet_backup_hour" {
-  description = "UTC hour the weekly Droplet backup window starts (0, 4, 8, 12, 16 or 20)."
-  type        = number
-  default     = 4
-}
-
 variable "ssh_key_fingerprints" {
   description = "Fingerprints of DigitalOcean account SSH keys installed on the Droplet. Changing this rebuilds the Droplet."
   type        = list(string)

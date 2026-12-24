@@ -22,11 +22,4 @@ resource "digitalocean_droplet" "web" {
   ssh_keys  = var.ssh_key_fingerprints
   tags      = local.tags
   user_data = "#cloud-config\n${yamlencode(local.droplet_cloud_config)}"
-
-  backups = true
-  backup_policy {
-    plan    = "weekly"
-    weekday = var.droplet_backup_weekday
-    hour    = var.droplet_backup_hour
-  }
 }
