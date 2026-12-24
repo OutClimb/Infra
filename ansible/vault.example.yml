@@ -37,15 +37,30 @@ vault_app_secrets:
   stripe_webhook_secret: replace-me
   totp_key: replace-me
 
-vault_origin_certificate: |
+vault_origin_certificates:
+  - domain: outclimb.gay
+    certificate: |
+      -----BEGIN CERTIFICATE-----
+      replace-me
+      -----END CERTIFICATE-----
+    private_key: |
+      -----BEGIN PRIVATE KEY-----
+      replace-me
+      -----END PRIVATE KEY-----
+  - domain: outcl.im
+    certificate: |
+      -----BEGIN CERTIFICATE-----
+      replace-me
+      -----END CERTIFICATE-----
+    private_key: |
+      -----BEGIN PRIVATE KEY-----
+      replace-me
+      -----END PRIVATE KEY-----
+
+vault_tls_client_ca_certificate: |
   -----BEGIN CERTIFICATE-----
   replace-me
   -----END CERTIFICATE-----
-
-vault_origin_private_key: |
-  -----BEGIN PRIVATE KEY-----
-  replace-me
-  -----END PRIVATE KEY-----
 
 vault_registry_username: github-username
 vault_registry_password: classic-token-with-read-packages-scope

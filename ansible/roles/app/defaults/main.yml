@@ -19,6 +19,7 @@ app_update_time: "03:00"
 app_container_config_dir: /app/configs
 app_container_secrets_dir: /run/secrets
 app_container_tls_dir: /app/ssl
+app_tls_client_ca_file_name: client-ca.pem
 
 app_database_params: sslmode=require
 app_storage_region: us-east-1
@@ -35,8 +36,9 @@ app_infrastructure_settings:
   OC_STORAGE_BUCKET: "{{ infrastructure.assets_bucket_name.value }}"
   OC_STORAGE_ENDPOINT: "{{ infrastructure.spaces_endpoint.value }}"
   OC_STORAGE_REGION: "{{ app_storage_region }}"
-  OC_TLS_CERT_FILES: "{{ app_container_tls_dir }}/origin.pem"
-  OC_TLS_KEY_FILES: "{{ app_container_tls_dir }}/origin.key"
+  OC_TLS_CERT_FILES: "{{ origin_certificates | map(attribute='domain') | map('regex_replace', '^(.+)$', app_container_tls_dir ~ '/\\1.pem') | join(',') }}"
+  OC_TLS_KEY_FILES: "{{ origin_certificates | map(attribute='domain') | map('regex_replace', '^(.+)$', app_container_tls_dir ~ '/\\1.key') | join(',') }}"
+  OC_TLS_CLIENT_CA_FILE: "{{ app_container_tls_dir }}/{{ app_tls_client_ca_file_name }}"
 
 app_infrastructure_secrets:
   db_password: "{{ infrastructure.app_database_password.value }}"

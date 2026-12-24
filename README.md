@@ -69,7 +69,7 @@ The playbook reads the Droplet's address and database URI from `tofu output`, so
 
 ## Secrets
 
-This repository is public, so the encrypted Ansible vault lives in the private state bucket at `ansible/vault.yml`, not in git. `ansible/vault.example.yml` shows its shape. The vault holds the app's production settings (domains, rate limits, password cost), its secrets, the Cloudflare origin certificate, and the registry token.
+This repository is public, so the encrypted Ansible vault lives in the private state bucket at `ansible/vault.yml`, not in git. `ansible/vault.example.yml` shows its shape. The vault holds the app's production settings (domains, rate limits, password cost), its secrets, the Cloudflare origin certificates and keys, the mTLS client CA certificate, and the registry token.
 
 Settings tied to the infrastructure (database connection, Spaces key and bucket, TLS paths) come from `tofu output` instead, so they never need copying by hand.
 

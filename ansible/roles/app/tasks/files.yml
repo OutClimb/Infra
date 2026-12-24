@@ -41,19 +41,37 @@
   register: app_secret_files
   no_log: true
 
-- name: Write Cloudflare origin certificate and key
+- name: Write Cloudflare origin certificates
   ansible.builtin.copy:
-    dest: "{{ app_tls_dir }}/{{ item.name }}"
-    content: "{{ item.content }}"
+    dest: "{{ app_tls_dir }}/{{ item.domain }}.pem"
+    content: "{{ item.certificate }}"
     owner: "{{ app_container_user_id }}"
     group: "{{ app_container_user_id }}"
     mode: "0400"
-  loop:
-    - name: origin.pem
-      content: "{{ origin_certificate }}"
-    - name: origin.key
-      content: "{{ origin_private_key }}"
+  loop: "{{ origin_certificates }}"
   loop_control:
-    label: "{{ item.name }}"
-  register: app_tls_files
+    label: "{{ item.domain }}"
+  register: app_tls_certificate_files
   no_log: true
+
+- name: Write Cloudflare origin private keys
+  ansible.builtin.copy:
+    dest: "{{ app_tls_dir }}/{{ item.domain }}.key"
+    content: "{{ item.private_key }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  loop: "{{ origin_certificates }}"
+  loop_control:
+    label: "{{ item.domain }}"
+  register: app_tls_private_key_files
+  no_log: true
+
+- name: Write mTLS client CA certificate
+  ansible.builtin.copy:
+    dest: "{{ app_tls_dir }}/{{ app_tls_client_ca_file_name }}"
+    content: "{{ tls_client_ca_certificate }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  register: app_tls_client_ca_file

@@ -40,4 +40,5 @@
     recreate: "{{ 'always' if app_files_changed else 'auto' }}"
     state: present
   vars:
-    app_files_changed: "{{ app_config_file.changed or app_secret_files.changed or app_tls_files.changed }}"
+    app_tls_files_changed: "{{ app_tls_certificate_files.changed or app_tls_private_key_files.changed or app_tls_client_ca_file.changed }}"
+    app_files_changed: "{{ app_config_file.changed or app_secret_files.changed or app_tls_files_changed }}"
