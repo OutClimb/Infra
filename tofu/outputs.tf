@@ -97,3 +97,8 @@ output "backup_spaces_secret_key" {
   sensitive   = true
 }
 
+
+output "droplet_ssh_host_public_key" {
+  description = "SSH host public key of the Droplet. It survives rebuilds because OpenTofu generates it."
+  value       = trimspace(tls_private_key.droplet_ssh_host.public_key_openssh)
+}

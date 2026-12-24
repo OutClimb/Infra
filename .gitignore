@@ -6,3 +6,5 @@ tfplan
 crash.log
 *.auto.tfvars
 terraform.tfvars
+
+ansible/.known_hosts
