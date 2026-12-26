@@ -54,7 +54,7 @@ jobs:
 
       - name: Plan
         shell: bash
-        run: tofu plan -lock=false -no-color | tee plan.txt
+        run: tofu plan -exclude=digitalocean_spaces_bucket.assets -lock=false -no-color 2>&1 | tee plan.txt
 
       - name: Publish plan to job summary
         if: always()
