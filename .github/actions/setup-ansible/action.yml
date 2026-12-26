@@ -4,13 +4,24 @@ description: Install Python, Ansible, and the Ansible collections the playbook n
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v6
+    - uses: actions/setup-python@v7
       with:
         python-version: "3.13"
 
     - name: Install Ansible
       shell: bash
       working-directory: ansible
-      run: |
-        pip install -r requirements.txt
-        ansible-galaxy collection install -r requirements.yml
+      run: pip install -r requirements.txt
+
+    - name: Restore Ansible collections
+      id: collections-cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.ansible/collections
+        key: ansible-collections-${{ runner.os }}-${{ hashFiles('ansible/requirements.yml') }}
+
+    - name: Install Ansible collections
+      if: steps.collections-cache.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: ansible
+      run: ansible-galaxy collection install -r requirements.yml
