@@ -17,9 +17,9 @@ variable "droplet_image" {
 }
 
 variable "droplet_size" {
-  description = "Droplet plan: Regular CPU, 1 vCPU, 512 MB RAM, 10 GB SSD."
+  description = "Droplet plan: Regular CPU, 1 vCPU, 1GB RAM."
   type        = string
-  default     = "s-1vcpu-512mb-10gb"
+  default     = "s-1vcpu-1gb"
 }
 
 variable "ssh_key_fingerprints" {
