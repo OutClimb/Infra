@@ -33,4 +33,8 @@ resource "digitalocean_database_db" "app" {
 resource "digitalocean_database_user" "app" {
   cluster_id = digitalocean_database_cluster.postgres.id
   name       = local.app_database_username
+
+  lifecycle {
+    ignore_changes = [settings]
+  }
 }
