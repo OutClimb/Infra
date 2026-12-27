@@ -1,0 +1,69 @@
+vault_app_settings:
+  OC_ASSETS_DOMAIN: replace-me
+  OC_BEHIND_TLS: replace-me
+  OC_BLOG_DOMAIN: replace-me
+  OC_CONFIRMATION_EMAIL_LIMIT: replace-me
+  OC_CONFIRMATION_EMAIL_LIMIT_WINDOW: replace-me
+  OC_DEFAULT_REDIRECT_URL: replace-me
+  OC_DONATE_DOMAIN: replace-me
+  OC_EMAIL_FROM_ADDRESS: replace-me
+  OC_EVENT_RATE_LIMIT: replace-me
+  OC_EVENT_RATE_LIMIT_WINDOW: replace-me
+  OC_EVENTS_DOMAIN: replace-me
+  OC_FORM_RATE_LIMIT: replace-me
+  OC_FORM_RATE_LIMIT_WINDOW: replace-me
+  OC_JWT_ISSUER: replace-me
+  OC_JWT_LIFESPAN: replace-me
+  OC_LOGIN_RATE_LIMIT: replace-me
+  OC_LOGIN_RATE_LIMIT_WINDOW: replace-me
+  OC_MAX_JSON_BODY_SIZE: replace-me
+  OC_MAX_UPLOAD_SIZE: replace-me
+  OC_PASSWORD_COST: replace-me
+  OC_POST_RATE_LIMIT: replace-me
+  OC_POST_RATE_LIMIT_WINDOW: replace-me
+  OC_REDIRECT_DOMAIN: replace-me
+  OC_REGISTER_DOMAIN: replace-me
+  OC_STORAGE_PREFIX: replace-me
+  OC_SUBMISSION_RATE_LIMIT: replace-me
+  OC_SUBMISSION_RATE_LIMIT_WINDOW: replace-me
+  OC_TRUSTED_PROXIES: replace-me
+
+vault_app_secrets:
+  altcha_secret: replace-me
+  jwt_secret: replace-me
+  mailerlite_secret: replace-me
+  resend_api_key: replace-me
+  stripe_api_key: replace-me
+  stripe_webhook_secret: replace-me
+  totp_key: replace-me
+
+vault_origin_certificates:
+  - domain: outclimb.gay
+    certificate: |
+      -----BEGIN CERTIFICATE-----
+      replace-me
+      -----END CERTIFICATE-----
+    private_key: |
+      -----BEGIN PRIVATE KEY-----
+      replace-me
+      -----END PRIVATE KEY-----
+  - domain: outcl.im
+    certificate: |
+      -----BEGIN CERTIFICATE-----
+      replace-me
+      -----END CERTIFICATE-----
+    private_key: |
+      -----BEGIN PRIVATE KEY-----
+      replace-me
+      -----END PRIVATE KEY-----
+
+vault_tls_client_ca_certificate: |
+  -----BEGIN CERTIFICATE-----
+  replace-me
+  -----END CERTIFICATE-----
+
+vault_registry_username: github-username
+vault_registry_password: classic-token-with-read-packages-scope
+
+vault_admin_user_password: replace-me
+vault_admin_user_password_salt: replace-with-16-chars

@@ -1,0 +1,59 @@
+- name: Load infrastructure outputs from OpenTofu
+  hosts: localhost
+  gather_facts: false
+  become: false
+  vars:
+    tofu_dir: "{{ playbook_dir }}/../tofu"
+    known_hosts_path: "{{ playbook_dir }}/.known_hosts"
+  tasks:
+    - name: Read OpenTofu outputs
+      ansible.builtin.command:
+        argv: [tofu, "-chdir={{ tofu_dir }}", output, -json]
+      register: tofu_output_result
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: Pin Droplet SSH host key
+      ansible.builtin.copy:
+        dest: "{{ known_hosts_path }}"
+        content: "{{ infrastructure.reserved_ipv4.value }} {{ infrastructure.droplet_ssh_host_public_key.value }}\n"
+        mode: "0600"
+      vars:
+        infrastructure: "{{ tofu_output_result.stdout | from_json }}"
+      check_mode: false
+
+    - name: Add Droplet to inventory
+      ansible.builtin.add_host:
+        name: droplet
+        groups: web
+        ansible_host: "{{ infrastructure.reserved_ipv4.value }}"
+        ansible_ssh_common_args: -o UserKnownHostsFile={{ known_hosts_path }} -o StrictHostKeyChecking=yes
+        infrastructure: "{{ infrastructure }}"
+      vars:
+        infrastructure: "{{ tofu_output_result.stdout | from_json }}"
+      no_log: true
+
+- name: Configure Droplet
+  hosts: web
+  gather_facts: false
+  pre_tasks:
+    - name: Check whether admin user can log in
+      ansible.builtin.ping:
+      ignore_unreachable: true
+      register: admin_user_login
+
+    - name: Log in as root until admin user exists
+      ansible.builtin.set_fact:
+        ansible_user: root
+      when: admin_user_login.unreachable | default(false)
+
+    - name: Gather facts
+      ansible.builtin.setup:
+
+  roles:
+    - base
+    - docker
+    - users
+    - hardening
+    - app

@@ -17,21 +17,9 @@ variable "droplet_image" {
 }
 
 variable "droplet_size" {
-  description = "Droplet plan: Regular CPU, 1 vCPU, 512 MB RAM, 10 GB SSD."
+  description = "Droplet plan: Regular CPU, 1 vCPU, 1GB RAM."
   type        = string
-  default     = "s-1vcpu-512mb-10gb"
-}
-
-variable "droplet_backup_weekday" {
-  description = "Day of the week the weekly Droplet backup runs."
-  type        = string
-  default     = "SUN"
-}
-
-variable "droplet_backup_hour" {
-  description = "UTC hour the weekly Droplet backup window starts (0, 4, 8, 12, 16 or 20)."
-  type        = number
-  default     = 4
+  default     = "s-1vcpu-1gb"
 }
 
 variable "ssh_key_fingerprints" {

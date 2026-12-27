@@ -1,0 +1,77 @@
+- name: Create app directory
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create app config, secrets, and TLS directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: "{{ app_container_user_id }}"
+    mode: "0750"
+  loop:
+    - "{{ app_config_dir }}"
+    - "{{ app_secrets_dir }}"
+    - "{{ app_tls_dir }}"
+
+- name: Write app config file
+  ansible.builtin.template:
+    src: prod.env.j2
+    dest: "{{ app_config_dir }}/{{ app_config_file_name }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  register: app_config_file
+  no_log: true
+
+- name: Write app secret files
+  ansible.builtin.copy:
+    dest: "{{ app_secrets_dir }}/{{ item.key }}"
+    content: "{{ item.value }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  loop: "{{ app_secrets | combine(app_infrastructure_secrets) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: app_secret_files
+  no_log: true
+
+- name: Write Cloudflare origin certificates
+  ansible.builtin.copy:
+    dest: "{{ app_tls_dir }}/{{ item.domain }}.pem"
+    content: "{{ item.certificate }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  loop: "{{ origin_certificates }}"
+  loop_control:
+    label: "{{ item.domain }}"
+  register: app_tls_certificate_files
+  no_log: true
+
+- name: Write Cloudflare origin private keys
+  ansible.builtin.copy:
+    dest: "{{ app_tls_dir }}/{{ item.domain }}.key"
+    content: "{{ item.private_key }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  loop: "{{ origin_certificates }}"
+  loop_control:
+    label: "{{ item.domain }}"
+  register: app_tls_private_key_files
+  no_log: true
+
+- name: Write mTLS client CA certificate
+  ansible.builtin.copy:
+    dest: "{{ app_tls_dir }}/{{ app_tls_client_ca_file_name }}"
+    content: "{{ tls_client_ca_certificate }}"
+    owner: "{{ app_container_user_id }}"
+    group: "{{ app_container_user_id }}"
+    mode: "0400"
+  register: app_tls_client_ca_file

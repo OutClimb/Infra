@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly COMPOSE_FILE="{{ app_compose_file }}"
+
+docker compose --file "$COMPOSE_FILE" pull --quiet
+docker compose --file "$COMPOSE_FILE" up --detach
+docker image prune --force

@@ -1,0 +1,44 @@
+- name: Log in to container registry
+  community.docker.docker_login:
+    registry_url: "{{ app_registry }}"
+    username: "{{ registry_username }}"
+    password: "{{ registry_password }}"
+  no_log: true
+
+- name: Create admin user Docker config directory
+  ansible.builtin.file:
+    path: /home/{{ admin_user_name }}/.docker
+    state: directory
+    owner: "{{ admin_user_name }}"
+    group: "{{ admin_user_name }}"
+    mode: "0700"
+
+- name: Share registry login with admin user
+  ansible.builtin.copy:
+    src: /root/.docker/config.json
+    remote_src: true
+    dest: /home/{{ admin_user_name }}/.docker/config.json
+    owner: "{{ admin_user_name }}"
+    group: "{{ admin_user_name }}"
+    mode: "0600"
+  no_log: true
+
+- name: Write app Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ app_compose_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Run app container
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    files:
+      - "{{ app_compose_file | basename }}"
+    pull: always
+    recreate: "{{ 'always' if app_files_changed else 'auto' }}"
+    state: present
+  vars:
+    app_tls_files_changed: "{{ app_tls_certificate_files.changed or app_tls_private_key_files.changed or app_tls_client_ca_file.changed }}"
+    app_files_changed: "{{ app_config_file.changed or app_secret_files.changed or app_tls_files_changed }}"

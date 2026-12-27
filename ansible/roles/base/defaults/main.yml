@@ -1,0 +1,2 @@
+base_server_timezone: America/Chicago
+base_automatic_reboot_time: "02:00"

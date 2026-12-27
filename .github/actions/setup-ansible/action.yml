@@ -1,0 +1,14 @@
+name: Set up Ansible
+description: Install Python and Ansible, which bundles the collections the playbook needs.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+
+    - name: Install Ansible
+      shell: bash
+      working-directory: ansible
+      run: pip install -r requirements.txt

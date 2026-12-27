@@ -23,11 +23,6 @@ output "assets_bucket_endpoint" {
   value       = digitalocean_spaces_bucket.assets.bucket_domain_name
 }
 
-output "db_backup_bucket_endpoint" {
-  description = "Endpoint of the database backups Cold Storage Space."
-  value       = digitalocean_spaces_bucket.db_backup.bucket_domain_name
-}
-
 output "database_port" {
   description = "Port of the PostgreSQL cluster."
   value       = digitalocean_database_cluster.postgres.port
@@ -81,19 +76,7 @@ output "app_spaces_secret_key" {
   sensitive   = true
 }
 
-output "db_backup_bucket_name" {
-  description = "Name of the db_backup Space."
-  value       = digitalocean_spaces_bucket.db_backup.name
+output "droplet_ssh_host_public_key" {
+  description = "SSH host public key of the Droplet. It survives rebuilds because OpenTofu generates it."
+  value       = trimspace(tls_private_key.droplet_ssh_host.public_key_openssh)
 }
-
-output "backup_spaces_access_key" {
-  description = "Access key ID of the backup's Spaces key, scoped to the db_backup bucket."
-  value       = digitalocean_spaces_key.backup.access_key
-}
-
-output "backup_spaces_secret_key" {
-  description = "Secret key of the backup's Spaces key."
-  value       = digitalocean_spaces_key.backup.secret_key
-  sensitive   = true
-}
-

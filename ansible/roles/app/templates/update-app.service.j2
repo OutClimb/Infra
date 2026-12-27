@@ -1,0 +1,8 @@
+[Unit]
+Description=Update {{ app_name }} container to the latest image
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart={{ app_update_script_path }}

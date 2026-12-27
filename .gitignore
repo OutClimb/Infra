@@ -6,3 +6,7 @@ tfplan
 crash.log
 *.auto.tfvars
 terraform.tfvars
+
+ansible/group_vars/all/vault.yml
+ansible/.known_hosts
+ansible/.ansible/

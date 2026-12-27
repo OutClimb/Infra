@@ -10,27 +10,33 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'production' }}
+  cancel-in-progress: false
+
 env:
   TOFU_VERSION: 1.13.11
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
-  DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
-  SPACES_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
-  SPACES_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_ACCESS_KEY }}
-  AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_ACCESS_KEY }}
-  TF_VAR_ssh_key_fingerprints: ${{ vars.SSH_KEY_FINGERPRINTS }}
 
 jobs:
   plan:
     name: Plan
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    environment: plan
+    env:
+      DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
+      SPACES_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+      SPACES_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_ACCESS_KEY }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_ACCESS_KEY }}
+      TF_VAR_ssh_key_fingerprints: ${{ vars.SSH_KEY_FINGERPRINTS }}
     defaults:
       run:
         working-directory: tofu
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: opentofu/setup-opentofu@v2
         with:
@@ -47,7 +53,8 @@ jobs:
         run: tofu validate
 
       - name: Plan
-        run: tofu plan -no-color | tee plan.txt
+        shell: bash
+        run: tofu plan -exclude=digitalocean_spaces_bucket.assets -lock=false -no-color 2>&1 | tee plan.txt
 
       - name: Publish plan to job summary
         if: always()
@@ -64,14 +71,18 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: production
-    concurrency:
-      group: opentofu-apply
-      cancel-in-progress: false
+    env:
+      DIGITALOCEAN_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
+      SPACES_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+      SPACES_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_ACCESS_KEY }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_ACCESS_KEY }}
+      TF_VAR_ssh_key_fingerprints: ${{ vars.SSH_KEY_FINGERPRINTS }}
     defaults:
       run:
         working-directory: tofu
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: opentofu/setup-opentofu@v2
         with:
@@ -86,3 +97,62 @@ jobs:
 
       - name: Apply
         run: tofu apply tfplan
+
+  ansible-check:
+    name: Ansible check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ansible
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-ansible
+
+      - name: Lint
+        run: ansible-lint
+
+      - name: Syntax check
+        run: ansible-playbook site.yml --syntax-check
+
+  ansible-apply:
+    name: Ansible apply
+    needs: apply
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.SPACES_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SPACES_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-ansible
+
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+
+      - name: Init OpenTofu
+        working-directory: tofu
+        run: tofu init
+
+      - name: Pull vault
+        run: ansible/scripts/pull-vault.sh
+
+      - name: Configure SSH and vault password
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.ANSIBLE_SSH_PRIVATE_KEY }}
+          VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/ansible_ssh_key"
+          install -m 600 /dev/null "$RUNNER_TEMP/vault_password"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$RUNNER_TEMP/ansible_ssh_key"
+          printf '%s' "$VAULT_PASSWORD" > "$RUNNER_TEMP/vault_password"
+          echo "ANSIBLE_PRIVATE_KEY_FILE=$RUNNER_TEMP/ansible_ssh_key" >> "$GITHUB_ENV"
+          echo "ANSIBLE_VAULT_PASSWORD_FILE=$RUNNER_TEMP/vault_password" >> "$GITHUB_ENV"
+
+      - name: Run playbook
+        working-directory: ansible
+        run: ansible-playbook site.yml
