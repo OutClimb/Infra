@@ -60,7 +60,6 @@ To run Ansible locally (requires Python, the AWS CLI, and the exports above):
 ```sh
 cd ansible
 pip install -r requirements.txt
-ansible-galaxy collection install -r requirements.yml
 scripts/pull-vault.sh
 ansible-playbook site.yml --check --diff --ask-vault-pass
 ```
@@ -90,7 +89,7 @@ OpenTofu generates the Droplet's SSH host key and installs it through cloud-init
 
 ## Contributing
 
-1. Install git hooks once: `brew install lefthook ansible-lint opentofu && lefthook install`. They check formatting, validate, and lint on each commit.
+1. Install git hooks once: `brew install lefthook ansible ansible-lint opentofu && lefthook install`. They check formatting, validate, and lint on each commit.
 2. Branch from `main` and make changes. Run `tofu -chdir=tofu fmt -recursive` to fix formatting.
 3. Open a pull request and review the plan in the workflow's job summary.
 4. Merge to apply.

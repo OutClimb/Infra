@@ -1,5 +1,5 @@
 name: Set up Ansible
-description: Install Python, Ansible, and the Ansible collections the playbook needs.
+description: Install Python and Ansible, which bundles the collections the playbook needs.
 
 runs:
   using: composite
@@ -12,16 +12,3 @@ runs:
       shell: bash
       working-directory: ansible
       run: pip install -r requirements.txt
-
-    - name: Restore Ansible collections
-      id: collections-cache
-      uses: actions/cache@v6
-      with:
-        path: ~/.ansible/collections
-        key: ansible-collections-${{ runner.os }}-${{ hashFiles('ansible/requirements.yml') }}
-
-    - name: Install Ansible collections
-      if: steps.collections-cache.outputs.cache-hit != 'true'
-      shell: bash
-      working-directory: ansible
-      run: ansible-galaxy collection install -r requirements.yml
